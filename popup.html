@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Video Summarizer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect width="24" height="24" rx="6" fill="url(#logoGrad)"/>
+            <path d="M9 7.2L16.2 11.4L9 15.6V7.2Z" fill="white"/>
+            <rect x="6.5" y="17.3" width="8.5" height="1.7" rx="0.85" fill="white"/>
+            <circle cx="17.3" cy="18.15" r="0.95" fill="white"/>
+            <path d="M18.6 3.4L19.15 4.85L20.6 5.4L19.15 5.95L18.6 7.4L18.05 5.95L16.6 5.4L18.05 4.85L18.6 3.4Z" fill="white"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F8443A"/>
+                <stop offset="1" stop-color="#CD1C2A"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">YouTube Summarizer</h1>
+          <span class="brand-subtitle">AI Transcript Insights</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle light or dark theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button id="settingsBtn" class="icon-btn" type="button" title="Open settings" aria-label="Open settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- Empty / Non-YouTube State -->
+      <section id="noVideoState" class="card state-card hidden">
+        <div class="state-icon state-icon-neutral" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="3"/>
+            <polygon points="10 9.5 15.5 12 10 14.5 10 9.5" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <h2 class="state-title">Open a YouTube Video</h2>
+        <p class="state-desc">
+          Navigate to any YouTube video page and click this extension icon to analyze its transcript and generate a structured summary.
+        </p>
+        <button id="openYouTubeBtn" class="btn btn-secondary" type="button">
+          Go to YouTube
+        </button>
+      </section>
+
+      <!-- Active Video Workspace -->
+      <section id="videoWorkspace" class="workspace hidden">
+        <!-- Video Info Card -->
+        <div class="card video-card">
+          <div class="thumb-wrap">
+            <img id="videoThumb" class="video-thumb" alt="Video thumbnail" loading="eager">
+            <span id="videoDuration" class="duration-badge hidden">00:00</span>
+          </div>
+          <div class="video-meta">
+            <h2 id="videoTitle" class="video-title">Loading video...</h2>
+            <p id="videoChannel" class="video-channel"></p>
+            <div class="meta-badges">
+              <span id="statusBadge" class="badge badge-neutral">Ready</span>
+              <span id="cacheBadge" class="badge badge-accent hidden">Cached</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-card">
+          <div class="length-header">
+            <span class="control-label">Summary Length</span>
+            <span id="lengthHint" class="control-hint">Balanced overview</span>
+          </div>
+          <div class="segmented" role="radiogroup" aria-label="Summary length">
+            <button type="button" class="seg-btn" data-length="short" role="radio" aria-checked="false">Short</button>
+            <button type="button" class="seg-btn active" data-length="medium" role="radio" aria-checked="true">Medium</button>
+            <button type="button" class="seg-btn" data-length="detailed" role="radio" aria-checked="false">Detailed</button>
+          </div>
+
+          <div class="primary-actions">
+            <button id="generateBtn" class="btn btn-primary" type="button">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/>
+                <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+              </svg>
+              <span id="generateBtnText">Generate Summary</span>
+            </button>
+            <button id="regenerateBtn" class="btn btn-icon-square hidden" type="button" title="Regenerate fresh summary" aria-label="Regenerate fresh summary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress State -->
+        <div id="loadingCard" class="card loading-card hidden" role="status" aria-live="polite">
+          <div class="loading-top">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="loadingMessage" class="loading-title">Preparing...</span>
+          </div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressBar" class="progress-bar"></div>
+          </div>
+          <p id="loadingSubtext" class="loading-sub">Reading available captions from the current video.</p>
+          <div class="skeleton-lines" aria-hidden="true">
+            <div class="skel-line w-100"></div>
+            <div class="skel-line w-92"></div>
+            <div class="skel-line w-76"></div>
+          </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorCard" class="card error-card hidden" role="alert">
+          <div class="error-header">
+            <span class="error-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </span>
+            <div>
+              <h3 id="errorTitle" class="error-title">Unable to summarize</h3>
+              <p id="errorMessage" class="error-msg"></p>
+            </div>
+          </div>
+          <div class="error-actions">
+            <button id="retryBtn" class="btn btn-secondary btn-sm" type="button">Try Again</button>
+            <button id="errorSettingsBtn" class="btn btn-ghost btn-sm hidden" type="button">Open Settings</button>
+          </div>
+        </div>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results hidden">
+          <!-- Tabs -->
+          <div class="tabs-bar" role="tablist" aria-label="Summary sections">
+            <button class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="panel-summary" data-tab="summary">Summary</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-keyPoints" data-tab="keyPoints">Key Points</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-keyTopics" data-tab="keyTopics">Topics</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-timestamps" data-tab="timestamps">Timestamps</button>
+            <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-studyNotes" data-tab="studyNotes">Notes</button>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="action-bar">
+            <button id="copySummaryBtn" class="action-pill" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              <span>Copy Summary</span>
+            </button>
+            <button id="copyPointsBtn" class="action-pill" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6"/>
+                <line x1="8" y1="12" x2="21" y2="12"/>
+                <line x1="8" y1="18" x2="21" y2="18"/>
+                <circle cx="4" cy="6" r="1" fill="currentColor"/>
+                <circle cx="4" cy="12" r="1" fill="currentColor"/>
+                <circle cx="4" cy="18" r="1" fill="currentColor"/>
+              </svg>
+              <span>Copy Points</span>
+            </button>
+            <button id="downloadNotesBtn" class="action-pill" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download TXT</span>
+            </button>
+          </div>
+
+          <!-- Tab Panels -->
+          <div class="panels-container">
+            <div id="panel-summary" class="tab-panel active" role="tabpanel">
+              <div class="card content-card">
+                <div class="card-meta-row">
+                  <span id="summaryMetaInfo" class="muted-meta"></span>
+                </div>
+                <div id="summaryContent" class="prose"></div>
+              </div>
+            </div>
+
+            <div id="panel-keyPoints" class="tab-panel" role="tabpanel">
+              <div class="card content-card">
+                <ul id="keyPointsList" class="points-list"></ul>
+              </div>
+            </div>
+
+            <div id="panel-keyTopics" class="tab-panel" role="tabpanel">
+              <div id="keyTopicsList" class="topics-list"></div>
+            </div>
+
+            <div id="panel-timestamps" class="tab-panel" role="tabpanel">
+              <p class="panel-hint">Click any timestamp to jump directly to that moment in the video.</p>
+              <div id="timestampsList" class="timestamps-list"></div>
+            </div>
+
+            <div id="panel-studyNotes" class="tab-panel" role="tabpanel">
+              <div id="studyNotesContainer" class="notes-stack"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Footer Privacy Notice -->
+    <footer class="footer">
+      <svg class="footer-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <span>Only this video's transcript is sent to your AI backend when you click Generate.</span>
+    </footer>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="lib/transcript-utils.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

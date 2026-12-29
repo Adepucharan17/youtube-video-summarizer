@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — YouTube Video Summarizer</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="page">
+    <header class="page-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <rect width="24" height="24" rx="6" fill="url(#optLogoGrad)"/>
+            <path d="M9 7.2L16.2 11.4L9 15.6V7.2Z" fill="white"/>
+            <rect x="6.5" y="17.3" width="8.5" height="1.7" rx="0.85" fill="white"/>
+            <circle cx="17.3" cy="18.15" r="0.95" fill="white"/>
+            <path d="M18.6 3.4L19.15 4.85L20.6 5.4L19.15 5.95L18.6 7.4L18.05 5.95L16.6 5.4L18.05 4.85L18.6 3.4Z" fill="white"/>
+            <defs>
+              <linearGradient id="optLogoGrad" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F8443A"/>
+                <stop offset="1" stop-color="#CD1C2A"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>YouTube Video Summarizer</h1>
+          <p class="subtitle">Extension Settings, Backend Connection &amp; Privacy</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="sections">
+      <!-- Backend Connection -->
+      <section class="card">
+        <h2 class="section-title">AI Backend Connection</h2>
+        <p class="section-desc">
+          To keep your AI API key secure, this extension never stores or calls Gemini API keys directly. Requests go through your companion backend server.
+        </p>
+
+        <div class="field">
+          <label for="backendUrl">Backend Server URL</label>
+          <div class="input-row">
+            <input id="backendUrl" type="url" placeholder="http://localhost:3000" spellcheck="false" autocomplete="off">
+            <button id="testConnectionBtn" class="btn btn-secondary" type="button">Test Connection</button>
+          </div>
+          <p class="field-hint">Use <code>http://localhost:3000</code> for the local Node.js backend, or your deployed HTTPS URL.</p>
+          <div id="connectionStatus" class="status-banner hidden" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+          <label for="authToken">Backend Access Token <span class="optional-tag">Optional</span></label>
+          <input id="authToken" type="password" placeholder="Only if your server sets BACKEND_AUTH_TOKEN" autocomplete="off">
+          <p class="field-hint">This is <strong>not</strong> your Gemini API key. Leave blank when running locally without auth.</p>
+        </div>
+      </section>
+
+      <!-- Preferences -->
+      <section class="card">
+        <h2 class="section-title">Preferences</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="defaultLength">Default Summary Length</label>
+            <select id="defaultLength">
+              <option value="short">Short Summary</option>
+              <option value="medium">Medium Summary</option>
+              <option value="detailed">Detailed Summary</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="preferredLanguage">Preferred Transcript Language</label>
+            <select id="preferredLanguage">
+              <option value="auto">Auto (English preferred)</option>
+              <option value="en">English (en)</option>
+              <option value="es">Spanish (es)</option>
+              <option value="hi">Hindi (hi)</option>
+              <option value="fr">French (fr)</option>
+              <option value="de">German (de)</option>
+              <option value="pt">Portuguese (pt)</option>
+              <option value="ja">Japanese (ja)</option>
+              <option value="ko">Korean (ko)</option>
+              <option value="zh">Chinese (zh)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="themeSelect">Appearance</label>
+          <select id="themeSelect">
+            <option value="system">Match system theme</option>
+            <option value="light">Light theme</option>
+            <option value="dark">Dark theme</option>
+          </select>
+        </div>
+
+        <div class="save-row">
+          <button id="saveBtn" class="btn btn-primary" type="button">Save Settings</button>
+          <span id="saveStatus" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <!-- Cache Management -->
+      <section class="card">
+        <h2 class="section-title">Summary Cache</h2>
+        <p class="section-desc">
+          Generated summaries are cached locally in Chrome for up to 7 days (max 40 summaries) to save API calls and load instantly.
+        </p>
+        <div class="cache-row">
+          <div id="cacheStats" class="cache-stats">Loading cache usage...</div>
+          <button id="clearCacheBtn" class="btn btn-danger-outline" type="button">Clear Cache</button>
+        </div>
+      </section>
+
+      <!-- Privacy -->
+      <section class="card privacy-card">
+        <h2 class="section-title">Privacy &amp; Data Handling</h2>
+        <ul class="privacy-list">
+          <li><strong>Current video only:</strong> Only the active YouTube tab is inspected when you open the popup or click Generate Summary.</li>
+          <li><strong>No browsing history tracking:</strong> The extension never collects, logs, or uploads unrelated browsing history or personal data.</li>
+          <li><strong>Explicit AI transfer:</strong> Transcript text is sent to your configured backend URL only when you explicitly generate a summary. The companion backend calls Gemini with <code>store: false</code> and does not log or store transcripts.</li>
+          <li><strong>No fake summaries:</strong> If a video has no accessible transcript or captions, the extension stops and displays a clear error instead of guessing.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
